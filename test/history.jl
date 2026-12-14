@@ -1,6 +1,9 @@
 @testset "Nodal coordinates and interpolation" begin
     @test_throws ArgumentError ChebyshevGrid(0)
     @test_throws ArgumentError ChebyshevGrid(8; oversample=5)
+    @test_throws ArgumentError ChebyshevGrid(155; T=Float16)
+    @test_throws ArgumentError ChebyshevGrid(4; oversample=155, T=Float16)
+    @test evaluate(ChebyshevGrid(1), [-1, 1], (2^60-1)//2^60) == 1
     for T in (Float32, Float64, BigFloat)
         g = ChebyshevGrid(12; T)
         s = nodes(g)

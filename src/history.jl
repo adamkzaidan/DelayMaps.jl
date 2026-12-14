@@ -15,6 +15,11 @@ struct ChebyshevGrid{T<:AbstractFloat,P}
         1 <= N <= oversample || throw(ArgumentError("require 1 ≤ N ≤ oversample"))
         M = oversample
         x = [-cospi(T(j)/N) for j in 0:N]
+        all(>(0), diff(x)) || throw(ArgumentError("history nodes coincide at this precision"))
+        if M > N
+            all(>(0), diff([-cospi(T(j)/M) for j in 0:M])) ||
+                throw(ArgumentError("field nodes coincide at this precision"))
+        end
         C = _transform(T, N)
         lift = M == N ? nothing : _basis(T, M, N) * C
         CM = M == N ? C : _transform(T, M)
@@ -24,7 +29,7 @@ struct ChebyshevGrid{T<:AbstractFloat,P}
 end
 
 # Row j+1 contains T_k(-cos(jπ/N)), k = 0,...,K.
-_basis(T, N, K) = [cospi(T(k * (N-j))/N) for j in 0:N, k in 0:K]
+_basis(T, N, K) = [cospi(T(mod(k * (N-j), 2N))/N) for j in 0:N, k in 0:K]
 
 # DCT-I with the endpoint factors absorbed into the coefficients.
 function _transform(T, N)
@@ -76,8 +81,8 @@ function evaluate(g::ChebyshevGrid, x::AbstractVector, s::Real)
     _check(g, x)
     -1 <= s <= 1 || throw(DomainError(s, "history coordinate outside [-1,1]"))
     # Scale by the distance to the nearest node to avoid overflow near zero.
-    d = minimum(t -> abs(s-t), g.points)
-    iszero(d) && return x[findfirst(==(s), g.points)]
+    d, nearest = findmin(t -> abs(s-t), g.points)
+    iszero(d) && return x[nearest]
     num = zero(eltype(x)) * d
     den = zero(d)
     for (j, t) in enumerate(g.points)

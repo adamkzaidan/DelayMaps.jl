@@ -7,7 +7,8 @@ end
 # The first state is F^transient(x). Later states are exactly stride iterates apart.
 function _observations(F, x, n, transient, stride, observe)
     _check_sampling(n, transient, stride)
-    states = Iterators.accumulate(1:n; init=copy(x)) do state, k
+    initial = x isa AbstractArray ? copy(x) : x
+    states = Iterators.accumulate(1:n; init=initial) do state, k
         for _ in 1:(k == 1 ? transient : stride)
             state = F(state)
         end
@@ -121,7 +122,7 @@ function rotation_number(F, x, n::Integer; transient::Integer=0, observe=identit
     isfinite(radius_tol) && radius_tol >= 0 ||
         throw(ArgumentError("radius_tol must be finite and nonnegative"))
 
-    state = copy(x)
+    state = x
     for _ in 1:transient
         state = F(state)
     end
@@ -158,7 +159,7 @@ function lyapunov_exponent(F, x::AbstractVector, n::Integer; transient::Integer=
     _check_sampling(n, transient)
     v = direction / _check_tangent(direction, x)
     total, err = 0.0, 0.0
-    state = copy(x)
+    state = x
     for k in (1 - Int(transient)):Int(n)
         w = tangent(F, state, v)
         scale = _check_tangent(w, state)

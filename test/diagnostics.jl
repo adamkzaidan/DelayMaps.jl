@@ -13,6 +13,8 @@
     w = @. exp(-1 / (t * (1 - t)))
     expected = sum(w .* (0:8).^2) / sum(w)
     @test birkhoff_average(shift, seed, 9; weighted=true, observe=x -> x[1]^2) ≈ expected
+    @test birkhoff_average(shift, seed, 9; weighted=true, observe=x -> x.^2) ≈
+          [expected, sum(w .* (2:10).^2) / sum(w)]
     @test_throws ArgumentError orbit(shift, seed, 0)
     @test_throws ArgumentError orbit(shift, seed, 2; transient=-1)
     @test_throws ArgumentError birkhoff_average(shift, seed, 2; stride=0)
@@ -30,6 +32,7 @@ end
         @test rotation_number(step, 0.49, 200; transient=3, observe, center, weighted) ≈ rho
     end
     @test rotation_number(th -> th + 0.7, 0.0, 1; observe, center) ≈ -0.3
+    @test rotation_number(z -> (-z[2], z[1]), (1, 0), 4) ≈ 0.25
     @test rotation_number(x -> [-x[2], x[1]], [1e280, 0.0], 8) ≈ 0.25
     @test_throws ArgumentError rotation_number(identity, [1, 0], 0)
     @test_throws ArgumentError rotation_number(identity, [1, 0], 1; radius_tol=-1)

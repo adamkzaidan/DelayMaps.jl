@@ -55,7 +55,7 @@ function solve_periodic(F, x0::AbstractVector{<:Real}, period::Integer=1;
     p = Int(period)
     x = float.(x0)
     r = _residual(F, x, p, phase)
-    for k in 0:maxiter
+    for k in 0:Int(maxiter)
         err = norm(r, Inf)
         result(reason) = PeriodicSolution(x, p, err, k, reason == :converged, reason)
         if err <= tol
@@ -66,14 +66,14 @@ function solve_periodic(F, x0::AbstractVector{<:Real}, period::Integer=1;
         end
         k == maxiter && return result(:maxiter)
         A = monodromy(F, x, p) - I
-        if !isnothing(phase)
-            A = [A; transpose(first(phase))]
-        end
-        δ = try
-            A \ r
-        catch ex
-            ex isa SingularException || rethrow()
-            return result(:singular)
+        δ = if isnothing(phase)
+            # Explicit pivot check also handles singular triangular systems
+            # consistently across LAPACK/Julia versions.
+            factors = lu(A; check=false)
+            issuccess(factors) || return result(:singular)
+            factors \ r
+        else
+            [A; transpose(first(phase))] \ r
         end
         all(isfinite, δ) || return result(:singular)
 
@@ -111,13 +111,17 @@ failed solve, including it with `multipliers=nothing`. Cannot traverse folds.
 function continue_branch(build, parameters, seed; period::Integer=1, kwargs...)
     λ = collect(parameters)
     isempty(λ) && throw(ArgumentError("provide at least one parameter"))
-    all(isfinite, λ) && (all(>(0), diff(λ)) || all(<(0), diff(λ))) ||
+    indices = 2:length(λ)
+    all(t -> t isa Real && isfinite(t), λ) &&
+        (all(i -> λ[i] > λ[i-1], indices) || all(i -> λ[i] < λ[i-1], indices)) ||
         throw(ArgumentError("parameters must be finite and strictly monotone"))
     records = NamedTuple[]
     x = seed
     for i in eachindex(λ)
         if i > 2
-            ratio = (λ[i] - λ[i-1]) / (λ[i-1] - λ[i-2])
+            a, b, c = float.(λ[i-2:i])
+            ratio = (c - b) / (b - a)
+            isfinite(ratio) || throw(ArgumentError("unresolvable parameter spacing"))
             x = x + ratio * (x - records[i-2].solution.state)
         end
         F = build(λ[i])

@@ -19,6 +19,8 @@
     @test_throws ArgumentError solve_periodic(F, x; phase=(zero(x), 1))
     @test_throws DimensionMismatch solve_periodic(F, x; phase=([1], 1))
     @test_throws ArgumentError continue_branch(family, [1, 1], x)
+    @test_throws ArgumentError continue_branch(family, UInt[3, 2, 4], x)
+    @test solve_periodic(F, zero(x); maxiter=UInt(1)).converged
     @test_throws ArgumentError continue_branch(family, Float64[], x)
     drift = DelayMap(g, _ -> 1, _ -> 0, 1)
     @test solve_periodic(drift, x).reason == :singular
