@@ -72,10 +72,6 @@ julia --project=. docs/make.jl
 
 The sine script regenerates the SVG. The optional flag doubles the event search resolution for comparison. The documentation build checks the Julia snippets and generates the API page. The [amplitude enclosure](validation/README.md) and [performance measurements](benchmark/README.md) use separate environments.
 
-## Scope
-
-This development version replaces the prototype API. The map uses polynomial interpolation and numerical quadrature on a finite grid. Refine the state and field grids separately. A small discrete residual alone gives no bound for the continuous equation. General instantaneous feedback, multiple delays, invariant-circle solvers, manifold solvers and general validated spectral calculations are outside the current scope. A period of the continuous flow need not be a whole number of delays.
-
 Further reading includes Trefethen on [spectral integration](https://epubs.siam.org/doi/10.1137/1.9780898719598.ch12) and Das and Yorke on [weighted ergodic averages](https://arxiv.org/abs/1506.06810).
 
 ## Credits
