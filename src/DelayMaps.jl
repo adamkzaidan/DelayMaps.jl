@@ -1,17 +1,11 @@
 module DelayMaps
 
-using RadiiPolynomial
+using LinearAlgebra
 
-include("DelayStructures/delay_structs.jl")
-    export DelayMap, ExplicitDelayMap, Jacobian
+export ChebyshevGrid, nodes, history, coefficients, evaluate
+export DelayMap, jacobian, jvp, delay_derivative, monodromy, multipliers
 
-include("DelayStructures/ExplicitDelayMap.jl")
-    export ExplicitDelayMap
-
-include("Orbits/orbits.jl")
-    export transients, coefSamples, evalSamples
-
-include("Orbits/rotation.jl")
-    export birkhoffWeight, rotationNumberByEval, rotationNumberByCoef
+include("history.jl")
+include("map.jl")
 
 end

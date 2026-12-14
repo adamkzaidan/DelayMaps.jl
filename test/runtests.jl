@@ -1,6 +1,8 @@
-using DelayMaps
 using Test
+using LinearAlgebra
+using DelayMaps
 
-@testset "DelayMaps.jl" begin
-    @test f(2,1) == 5
+@testset "DelayMaps" begin
+    include("history.jl")
+    include("map.jl")
 end
