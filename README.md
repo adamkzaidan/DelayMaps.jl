@@ -72,10 +72,14 @@ julia --project=. docs/make.jl
 
 The sine script regenerates the SVG. The optional flag doubles the event search resolution for comparison. The documentation build checks the Julia snippets and generates the API page. The [amplitude enclosure](validation/README.md) and [performance measurements](benchmark/README.md) use separate environments.
 
-## Scope and attribution
+## Scope
 
 This development version replaces the prototype API. The map uses polynomial interpolation and numerical quadrature on a finite grid. Refine the state and field grids separately. A small discrete residual alone gives no bound for the continuous equation. General instantaneous feedback, multiple delays, invariant-circle solvers, manifold solvers and general validated spectral calculations are outside the current scope. A period of the continuous flow need not be a whole number of delays.
 
-Adam Zaidan created the original package in 2024–25. Work following `21fc068` includes substantial AI-assisted redesign, implementation, verification and writing by OpenAI Codex. The [MIT license](LICENSE) and original history are preserved.
-
 Further reading includes Trefethen on [spectral integration](https://epubs.siam.org/doi/10.1137/1.9780898719598.ch12) and Das and Yorke on [weighted ergodic averages](https://arxiv.org/abs/1506.06810).
+
+## Credits
+
+Adam Zaidan created DelayMaps.jl in 2024–25 and directed its redesign in collaboration with OpenAI Codex. Codex contributed to the numerical algorithms, implementation, tests, computational experiments and documentation.
+
+Released under the [MIT license](LICENSE).

@@ -1,6 +1,6 @@
 # When does a four-delay oscillation lose stability?
 
-Run `julia --project=. examples/sine.jl --refine-events` from the repository root. The [code](../examples/sine.jl) generates [the SVG](sine.svg) and prints refinement tables. Omitting the optional flag skips the second event search. This is a new experiment. It makes no identification with the system behind the author's archived website image.
+Run `julia --project=. examples/sine.jl --refine-events` from the repository root. The [code](../examples/sine.jl) generates [the SVG](sine.svg) and prints refinement tables. Omitting the optional flag skips the second event search.
 
 ![Displacements at local maxima, one period of a symmetric cycle, and the transverse multiplier of the continued cycle](sine.svg)
 
