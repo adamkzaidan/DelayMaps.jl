@@ -1,0 +1,11 @@
+[deps]
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+DelayMaps = "4cb80704-4037-41ba-916a-d1b42d90ccfb"
+LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
+
+[sources]
+DelayMaps = {path = ".."}
+
+[compat]
+BenchmarkTools = "1"
+julia = "1.11"

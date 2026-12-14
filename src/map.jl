@@ -36,9 +36,39 @@ function delay_derivative(F::DelayMap, x::AbstractVecOrMat{<:Real})
 end
 
 function (F::DelayMap)(x::AbstractVecOrMat{<:Real})
-    y = _anchor(x) .+ F.τ .* delay_derivative(F, x)
+    d = delay_derivative(F, x)
+    y = _anchor(x) .+ F.τ .* d
     all(isfinite, y) || throw(DomainError(y, "nonfinite next history"))
     return y
+end
+
+"""Allocate scratch space for `advance!`. Use a separate buffer per thread."""
+workspace(F::DelayMap) = similar(F.grid.points, size(F.grid.quadrature, 2))
+
+"""
+    advance!(F, x, scratch=workspace(F))
+
+Replace a floating-point history vector by its next state. Reuse `scratch`
+for long runs. The field must return values representable in the grid's
+precision. On failure the contents of both buffers can be overwritten.
+"""
+function advance!(F::DelayMap{<:ChebyshevGrid{T}}, x::Vector{T},
+                  scratch::Vector{T}=workspace(F)) where T
+    g = F.grid
+    _check(g, x)
+    length(scratch) == size(g.quadrature, 2) || throw(DimensionMismatch("wrong workspace size"))
+    Base.mightalias(x, scratch) && throw(ArgumentError("workspace aliases state"))
+    anchor = x[end]
+    if isnothing(g.lift)
+        scratch .= F.f.(x)
+    else
+        mul!(scratch, g.lift, x)
+        scratch .= F.f.(scratch)
+    end
+    mul!(x, g.quadrature, scratch)
+    x .= anchor .+ (F.τ/2) .* x
+    all(isfinite, x) || throw(DomainError(x, "nonfinite next history"))
+    return x
 end
 
 """Apply the derivative without forming its dense matrix. Matrix inputs pair columns."""
@@ -48,7 +78,9 @@ function jvp(F::DelayMap, x::AbstractVecOrMat{<:Real}, v::AbstractVecOrMat)
     _check(F.grid, v)
     P = F.grid.lift
     values = F.df.(_lift(P, x)) .* _lift(P, v)
-    return _anchor(v) .+ (F.τ/2) .* _integrate(F, values)
+    y = _anchor(v) .+ (F.τ/2) .* _integrate(F, values)
+    all(isfinite, y) || throw(DomainError(y, "nonfinite tangent"))
+    return y
 end
 
 """Dense Jacobian of the *discretized* one-delay map, in nodal coordinates."""

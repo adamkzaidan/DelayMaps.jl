@@ -16,6 +16,8 @@
     @test_throws ArgumentError DelayMap(g, sin, cos, 0)
     @test_throws ArgumentError DelayMap(g, sin, cos, Inf)
     @test_throws DomainError F(fill(NaN, 7))
+    huge = DelayMap(g, x -> 2x, _ -> 2, floatmax(Float64))
+    @test_throws DomainError jvp(huge, zeros(7), ones(7))
     @test_throws DimensionMismatch F(zeros(4))
     # The squared mode T₄² aliases to 1 on the base grid. Its exact integral is 62/63.
     a = ChebyshevGrid(4)
@@ -24,6 +26,25 @@
     H(g) = DelayMap(g, t -> t^2, t -> 2t, 2)
     @test H(a)(x)[end] ≈ 3
     @test H(b)(x)[end] ≈ 1 + 62/63
+end
+
+@testset "In-place trajectories" begin
+    for m in (14, 24), T in (Float64, Float32)
+        g = ChebyshevGrid(14; oversample=m, T)
+        F = DelayMap(g, x -> -sin(x), x -> -cos(x), 2)
+        buf = workspace(F)
+        a = history(g, cos)
+        b = copy(a)
+        for _ in 1:100
+            a = F(a)
+            advance!(F, b, buf)
+        end
+        @test a ≈ b
+        @test_throws DimensionMismatch advance!(F, b, T[])
+        if m == 14
+            @test_throws ArgumentError advance!(F, b, b)
+        end
+    end
 end
 
 @testset "Derivatives, chain rule and tensor columns" begin
